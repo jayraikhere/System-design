@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Design Simulator & Interactive Sandbox</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Top Nav Header -->
+    <header class="app-header">
+      <div class="logo-section">
+        <div class="logo-icon">S</div>
+        <div class="logo-text">SystemDesign.io</div>
+      </div>
+      
+      <!-- Simulation Controls -->
+      <div class="controls-section">
+        <div class="sim-controls">
+          <button class="control-btn" id="sim-play" title="Start Data Flow">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </button>
+          <button class="control-btn" id="sim-pause" title="Pause Simulation">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+            </svg>
+          </button>
+          <button class="control-btn" id="sim-stop" title="Stop & Clear Simulation">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+              <path d="M6 6h12v12H6z"/>
+            </svg>
+          </button>
+          
+          <div class="speed-slider-container">
+            <span>Speed:</span>
+            <input type="range" class="speed-slider" id="speed-slider" min="0.2" max="5.0" step="0.1" value="1.0">
+            <span id="speed-value">1.0x</span>
+          </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="global-actions">
+          <button class="action-btn" id="btn-import">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M14 10l-4-4-4 4M10 6v9"/>
+            </svg>
+            Import
+          </button>
+          <button class="action-btn" id="btn-export">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M10 15l4-4 4 4M14 6v9"/>
+            </svg>
+            Export
+          </button>
+          <button class="action-btn" id="btn-export-png" title="Download canvas design as PNG Image">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            Export PNG
+          </button>
+          <button class="action-btn primary" id="btn-cloud-dashboard">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+            Cloud Analytics
+          </button>
+        </div>
+      </div>
+    </header>
+    
+    <!-- App Body Content -->
+    <div class="app-body">
+      
+      <!-- Sidebars Components Drawer -->
+      <aside class="sidebar">
+        <div class="sidebar-title">Components Catalog</div>
+        <div style="padding: 10px 16px 0 16px;">
+          <input type="text" id="sidebar-search" placeholder="Search services (e.g. k8s, cdn)..." style="width: 100%; font-size: 12px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 12px; color: var(--text-main); outline: none; box-sizing: border-box;">
+        </div>
+        <div class="sidebar-content" id="sidebar-content">
+          <!-- Populated dynamically via ui.js -->
+        </div>
+      </aside>
+      
+      <!-- Simulation Canvas Work Area -->
+      <main class="canvas-container" id="canvas-container">
+        <div class="canvas-zoom-wrapper" id="canvas-zoom-wrapper">
+          <!-- SVG Connections Layers -->
+          <svg class="connection-layer" id="connection-svg">
+            <!-- SVG Gradients for sparks charts inside modals -->
+            <defs>
+              <linearGradient id="sparkline-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(0, 240, 255, 0.4)"/>
+                <stop offset="100%" stop-color="rgba(0, 240, 255, 0)"/>
+              </linearGradient>
+              <linearGradient id="sparkline-grad-cloud" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(208, 0, 255, 0.4)"/>
+                <stop offset="100%" stop-color="rgba(208, 0, 255, 0)"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          
+          <!-- Canvas grid background handles HTML layout nodes inside app.js -->
+        </div>
+        
+        <!-- Floating Drag Delete Trash Bin -->
+        <div class="trash-drop-zone" id="trash-zone" title="Drag node here to delete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="28" height="28">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            <line x1="10" y1="11" x2="10" y2="17"/>
+            <line x1="14" y1="11" x2="14" y2="17"/>
+          </svg>
+        </div>
+      </main>
+
+      <!-- Floating Zoom Controls overlay -->
+      <div class="zoom-controls">
+        <button class="zoom-btn" id="zoom-out" title="Zoom Out (Ctrl + Scroll Down)">-</button>
+        <span class="zoom-value" id="zoom-value">100%</span>
+        <button class="zoom-btn" id="zoom-in" title="Zoom In (Ctrl + Scroll Up)">+</button>
+        <button class="zoom-btn" id="zoom-reset" title="Reset Zoom" style="font-size: 10px; width: 45px;">Reset</button>
+      </div>
+      
+    </div>
+    
+  </div>
+
+  <!-- Hidden File Input for Imports -->
+  <input type="file" id="file-import" accept=".json" style="display: none;">
+
+  <!-- ================= MODALS AND DIALOGS ================= -->
+
+  <!-- Modal 1: Device Configuration & FIFO logs console -->
+  <div class="modal-overlay" id="modal-device-config">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="device-modal-title">Device Logs & Configuration</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="active-logs-node-id">
+        <div class="device-modal-grid">
+          
+          <!-- Metadata Bar -->
+          <div class="device-info-bar">
+            <div class="info-item">
+              <span class="info-label">Category Classification</span>
+              <span class="info-value" id="info-device-category">ON-PREMISE</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Component Type</span>
+              <span class="info-value" id="info-device-type">DATABASE</span>
+            </div>
+          </div>
+          
+          <!-- Dynamic Tabs and Settings rendering via ui.js -->
+          <div id="config-tabs-container"></div>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: TCP vs UDP Protocol link creator -->
+  <div class="modal-overlay" id="modal-protocol-select">
+    <div class="modal-card proto-selector-modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Network Protocol</h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size: 13px; color: var(--text-muted); text-align: center;" id="wiring-nodes-details">
+          Connect Client → Server
+        </div>
+        <div class="proto-options">
+          <div class="proto-option tcp-opt">
+            <div class="proto-option-icon"></div>
+            <div class="proto-option-details">
+              <span class="proto-option-title">TCP / IP Protocol</span>
+              <span class="proto-option-desc">Reliable connection with two-way handshakes and packet acknowledgements (visualized with blue ACKs returning).</span>
+            </div>
+          </div>
+          <div class="proto-option udp-opt">
+            <div class="proto-option-icon"></div>
+            <div class="proto-option-details">
+              <span class="proto-option-title">UDP Datagrams</span>
+              <span class="proto-option-desc">Fast, fire-and-forget streaming. No packet handshakes, no recovery verification. Visualized with orange arrows.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Live Cloud Telemetry Dashboard -->
+  <div class="modal-overlay" id="modal-cloud-dashboard">
+    <div class="modal-card" style="width: 720px;">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20" style="color: var(--color-cloud)">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+          Managed Cloud Analytics
+        </h3>
+        <button class="modal-close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="cloud-dashboard-grid">
+          
+          <!-- Telemetry Column Left: Text Statistics -->
+          <div class="metric-card">
+            <div class="metric-card-header">
+              <span class="metric-title">System Load Summary</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                <span>Total Packets Sent:</span>
+                <span id="m-sent" style="font-weight: 700;">0</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                <span>Total Received Packets:</span>
+                <span id="m-recv" style="font-weight: 700; color: var(--color-success)">0</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 13px;">
+                <span>Dropped / Lost Packets:</span>
+                <span id="m-failed" style="font-weight: 700; color: var(--color-error)">0</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 8px;">
+                <span>Average TCP Latency:</span>
+                <span id="m-latency" style="font-weight: 700; color: var(--color-edge)">0 ms</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Telemetry Column Right: CPU Graph -->
+          <div class="metric-card cloud-compute">
+            <div class="metric-card-header">
+              <span class="metric-title">Cloud average CPU Usage</span>
+            </div>
+            <svg class="sparkline-svg" viewBox="0 0 250 80">
+              <path class="sparkline-fill" id="sparkline-cpu-fill" d="M0 80 L0 80 Z"></path>
+              <path class="sparkline-path" id="sparkline-cpu-path" d="M0 80"></path>
+            </svg>
+          </div>
+          
+          <!-- Telemetry Bottom Left: RAM Graph -->
+          <div class="metric-card cloud-compute">
+            <div class="metric-card-header">
+              <span class="metric-title">Cloud average Memory Usage</span>
+            </div>
+            <svg class="sparkline-svg" viewBox="0 0 250 80">
+              <path class="sparkline-fill" id="sparkline-ram-fill" d="M0 80 L0 80 Z"></path>
+              <path class="sparkline-path" id="sparkline-ram-path" d="M0 80"></path>
+            </svg>
+          </div>
+          
+          <!-- Telemetry Bottom Right: VM Load Breakdowns -->
+          <div class="metric-card">
+            <div class="metric-card-header">
+              <span class="metric-title">Active Cloud Instances Load</span>
+            </div>
+            <div id="cloud-compute-breakdown" style="display: flex; flex-direction: column; gap: 8px; max-height: 100px; overflow-y: auto;">
+              <!-- Dynamic items -->
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrapping Script Modules -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
